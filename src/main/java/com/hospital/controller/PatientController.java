@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -19,11 +20,15 @@ import java.util.List;
 public class PatientController {
 
     private final PatientService patientService;
+    private final JdbcTemplate jdbcTemplate;
 
-    public PatientController(PatientService patientService) {
+    public PatientController(
+            PatientService patientService,
+            JdbcTemplate jdbcTemplate) {
+
         this.patientService = patientService;
+        this.jdbcTemplate = jdbcTemplate;
     }
-
 
     // Add Patient
     @PostMapping
@@ -32,20 +37,23 @@ public class PatientController {
 
         Patient savedPatient = patientService.addPatient(patient);
 
-        return new ResponseEntity<>(savedPatient, HttpStatus.CREATED);
+        return new ResponseEntity<>(
+                savedPatient,
+                HttpStatus.CREATED
+        );
     }
-
 
     // Get All Patients
     @GetMapping
     public ResponseEntity<List<Patient>> getAllPatients() {
 
-        return ResponseEntity.ok(patientService.getAllPatients());
+        return ResponseEntity.ok(
+                patientService.getAllPatients()
+        );
     }
 
-
-    // Get Patient By ID
-    @GetMapping("/{id}")
+    // Get Patient By ID (Only numeric IDs)
+    @GetMapping("/{id:\\d+}")
     public ResponseEntity<Patient> getPatientById(
             @PathVariable Integer id) {
 
@@ -54,9 +62,24 @@ public class PatientController {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
+    // Get Next Auto-Generated Patient ID
+    @GetMapping("/next-id")
+    public ResponseEntity<Integer> getNextPatientId() {
+
+        Integer nextId = jdbcTemplate.queryForObject(
+                "SELECT AUTO_INCREMENT FROM information_schema.TABLES " +
+                "WHERE TABLE_SCHEMA = DATABASE() " +
+                "AND TABLE_NAME = 'Patients'",
+                Integer.class
+        );
+
+        return ResponseEntity.ok(
+                nextId != null ? nextId : 1
+        );
+    }
 
     // Update Patient
-    @PutMapping("/{id}")
+    @PutMapping("/{id:\\d+}")
     public ResponseEntity<Patient> updatePatient(
             @PathVariable Integer id,
             @Valid @RequestBody Patient patient) {
@@ -70,9 +93,8 @@ public class PatientController {
         );
     }
 
-
     // Delete Patient
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/{id:\\d+}")
     public ResponseEntity<Void> deletePatient(
             @PathVariable Integer id) {
 
@@ -85,7 +107,6 @@ public class PatientController {
         return ResponseEntity.noContent().build();
     }
 
-
     // Search By Admission Date
     @GetMapping("/reports/admissions")
     public ResponseEntity<List<Patient>> getPatientsByDate(
@@ -97,7 +118,6 @@ public class PatientController {
         );
     }
 
-
     // Search By Ailment
     @GetMapping("/reports/ailment")
     public ResponseEntity<List<Patient>> getPatientsByAilment(
@@ -107,7 +127,6 @@ public class PatientController {
                 patientService.getPatientsByAilment(ailment)
         );
     }
-
 
     // Search By Doctor
     @GetMapping("/reports/doctor")
@@ -119,7 +138,6 @@ public class PatientController {
         );
     }
 
-
     // Patient Count Grouped By Doctor
     @GetMapping("/reports/doctor-counts")
     public ResponseEntity<List<Object[]>> getPatientCountByDoctor() {
@@ -128,5 +146,4 @@ public class PatientController {
                 patientService.getPatientCountByDoctor()
         );
     }
-
 }

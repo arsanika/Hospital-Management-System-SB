@@ -93,6 +93,7 @@ function showPage(pageId) {
     };
 
     Object.entries(navigation).forEach(([buttonId, targetPage]) => {
+
         const button = document.getElementById(buttonId);
 
         if (button) {
@@ -101,7 +102,14 @@ function showPage(pageId) {
     });
 
     if (pageId === "registrationPage") {
+
         setCurrentDateTime();
+
+        const hiddenId = document.getElementById("patientId");
+
+        if (hiddenId && !hiddenId.value) {
+            loadNextPatientId();
+        }
     }
 
     if (pageId === "recordsPage") {
@@ -133,13 +141,20 @@ function setupNavigation() {
     });
 
     document.querySelectorAll(".dashboard-card").forEach(card => {
+
         card.addEventListener("click", () => {
-            if (card.dataset.page) showPage(card.dataset.page);
+
+            if (card.dataset.page) {
+                showPage(card.dataset.page);
+            }
         });
     });
 
     document.querySelectorAll(".back-button").forEach(button => {
-        button.addEventListener("click", () => showPage("dashboardPage"));
+
+        button.addEventListener("click", () => {
+            showPage("dashboardPage");
+        });
     });
 }
 
@@ -150,9 +165,11 @@ function showNotification(message, type = "success") {
     let notification = document.getElementById("notification");
 
     if (!notification) {
+
         notification = document.createElement("div");
         notification.id = "notification";
         notification.className = "notification";
+
         document.body.appendChild(notification);
     }
 
@@ -164,7 +181,8 @@ function showNotification(message, type = "success") {
     notification.style.padding = "15px 22px";
     notification.style.borderRadius = "8px";
     notification.style.color = "white";
-    notification.style.background = type === "error" ? "#dc5353" : "#176b87";
+    notification.style.background =
+        type === "error" ? "#dc5353" : "#176b87";
     notification.style.display = "block";
 
     setTimeout(() => {
@@ -181,14 +199,17 @@ function loadDoctors() {
 
     if (doctorSelect) {
 
-        doctorSelect.innerHTML = '<option value="">Select Doctor</option>';
+        doctorSelect.innerHTML =
+            '<option value="">Select Doctor</option>';
 
         doctors.forEach(doctor => {
 
             const option = document.createElement("option");
 
             option.value = doctor.name;
-            option.textContent = doctor.name + " - " + doctor.specialization;
+
+            option.textContent =
+                doctor.name + " - " + doctor.specialization;
 
             doctorSelect.appendChild(option);
         });
@@ -196,14 +217,17 @@ function loadDoctors() {
 
     if (reportDoctor) {
 
-        reportDoctor.innerHTML = '<option value="">All Doctors</option>';
+        reportDoctor.innerHTML =
+            '<option value="">All Doctors</option>';
 
         doctors.forEach(doctor => {
 
             const option = document.createElement("option");
 
             option.value = doctor.name;
-            option.textContent = doctor.name + " - " + doctor.specialization;
+
+            option.textContent =
+                doctor.name + " - " + doctor.specialization;
 
             reportDoctor.appendChild(option);
         });
@@ -226,6 +250,7 @@ function setupDiseaseDropdown() {
 
             other.style.display = "block";
             other.required = true;
+
             ailment.value = other.value.trim();
 
         } else {
@@ -233,6 +258,7 @@ function setupDiseaseDropdown() {
             other.style.display = "none";
             other.required = false;
             other.value = "";
+
             ailment.value = search.value.trim();
         }
     }
@@ -242,6 +268,48 @@ function setupDiseaseDropdown() {
     other.addEventListener("input", () => {
         ailment.value = other.value.trim();
     });
+}
+
+/* LOAD NEXT PATIENT ID */
+
+async function loadNextPatientId() {
+
+    const display = document.getElementById("patientIdDisplay");
+    const hiddenId = document.getElementById("patientId");
+
+    if (!display || !hiddenId) return;
+
+    // Do not change ID while editing
+    if (hiddenId.value) return;
+
+    display.value = "Loading...";
+
+    try {
+
+        const response = await fetch(`${API_URL}/next-id`);
+
+        if (!response.ok) {
+            throw new Error("Unable to fetch next Patient ID");
+        }
+
+        const nextId = await response.json();
+
+        // Make sure the user has not started editing
+        if (!hiddenId.value) {
+            display.value = nextId;
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+        display.value = "Unable to load ID";
+
+        showNotification(
+            "Unable to load next Patient ID",
+            "error"
+        );
+    }
 }
 
 /* RESET REGISTRATION FORM */
@@ -255,6 +323,13 @@ function resetPatientForm() {
     form.reset();
 
     document.getElementById("patientId").value = "";
+
+    const patientIdDisplay =
+        document.getElementById("patientIdDisplay");
+
+    if (patientIdDisplay) {
+        patientIdDisplay.value = "Loading...";
+    }
 
     const search = document.getElementById("ailmentSearch");
     const other = document.getElementById("otherAilment");
@@ -273,10 +348,13 @@ function resetPatientForm() {
     const saveButton = document.getElementById("saveButton");
 
     if (saveButton) {
-        saveButton.innerHTML = '<i class="bi bi-save"></i> Save Patient';
+        saveButton.innerHTML =
+            '<i class="bi bi-save"></i> Save Patient';
     }
 
     setCurrentDateTime();
+
+    loadNextPatientId();
 }
 
 /* HTML SAFETY */
@@ -284,11 +362,13 @@ function resetPatientForm() {
 function escapeHTML(value) {
 
     return String(value ?? "").replace(/[&<>"']/g, character => ({
+
         "&": "&amp;",
         "<": "&lt;",
         ">": "&gt;",
         '"': "&quot;",
         "'": "&#39;"
+
     })[character]);
 }
 
@@ -311,7 +391,11 @@ async function loadPatients() {
     } catch (error) {
 
         console.error(error);
-        showNotification("Unable to load patients", "error");
+
+        showNotification(
+            "Unable to load patients",
+            "error"
+        );
     }
 }
 
@@ -353,12 +437,14 @@ function displayPatients(patientList) {
             <td>${escapeHTML(patient.assignedDoctor)}</td>
             <td>
                 <button class="edit-button"
-                    data-action="edit" data-id="${escapeHTML(id)}">
+                    data-action="edit"
+                    data-id="${escapeHTML(id)}">
                     Edit
                 </button>
 
                 <button class="delete-button"
-                    data-action="delete" data-id="${escapeHTML(id)}">
+                    data-action="delete"
+                    data-id="${escapeHTML(id)}">
                     Delete
                 </button>
             </td>`;
@@ -404,23 +490,43 @@ function setupPatientForm() {
         event.preventDefault();
 
         const id = document.getElementById("patientId").value;
-        const patientName = document.getElementById("patientName").value.trim();
-        const age = Number(document.getElementById("age").value);
-        const gender = document.getElementById("gender").value;
-        const admissionDate = document.getElementById("admissionDate").value;
-        const ailment = document.getElementById("ailment").value.trim();
-        const assignedDoctor = document.getElementById("assignedDoctor").value;
+
+        const patientName =
+            document.getElementById("patientName").value.trim();
+
+        const age =
+            Number(document.getElementById("age").value);
+
+        const gender =
+            document.getElementById("gender").value;
+
+        const admissionDate =
+            document.getElementById("admissionDate").value;
+
+        const ailment =
+            document.getElementById("ailment").value.trim();
+
+        const assignedDoctor =
+            document.getElementById("assignedDoctor").value;
 
         if (!patientName || !gender || !admissionDate ||
             !ailment || !assignedDoctor) {
 
-            showNotification("Please fill all required fields", "error");
+            showNotification(
+                "Please fill all required fields",
+                "error"
+            );
+
             return;
         }
 
         if (!Number.isInteger(age) || age < 0 || age > 120) {
 
-            showNotification("Enter a valid age between 0 and 120", "error");
+            showNotification(
+                "Enter a valid age between 0 and 120",
+                "error"
+            );
+
             return;
         }
 
@@ -439,22 +545,42 @@ function setupPatientForm() {
                 id ? `${API_URL}/${id}` : API_URL,
                 {
                     method: id ? "PUT" : "POST",
+
                     headers: {
                         "Content-Type": "application/json"
                     },
+
                     body: JSON.stringify(patient)
                 }
             );
 
             if (!response.ok) {
+
                 const message = await response.text();
-                throw new Error(message || "Unable to save patient");
+
+                throw new Error(
+                    message || "Unable to save patient"
+                );
             }
 
-            showNotification(
-                id ? "Patient updated successfully" :
-                     "Patient registered successfully"
-            );
+            // Backend returns the saved patient object
+            const savedPatient = await response.json();
+
+            const savedId =
+                savedPatient.patientID ?? savedPatient.patientId;
+
+            if (id) {
+
+                showNotification(
+                    `Patient ID ${savedId} updated successfully`
+                );
+
+            } else {
+
+                showNotification(
+                    `Patient registered successfully! Patient ID: ${savedId}`
+                );
+            }
 
             resetPatientForm();
 
@@ -463,9 +589,15 @@ function setupPatientForm() {
         } catch (error) {
 
             console.error(error);
-            showNotification(error.message || "Something went wrong", "error");
+
+            showNotification(
+                error.message || "Something went wrong",
+                "error"
+            );
         }
     });
+
+    /* FORM RESET EVENT */
 
     form.addEventListener("reset", () => {
 
@@ -473,9 +605,21 @@ function setupPatientForm() {
 
             document.getElementById("patientId").value = "";
 
-            const search = document.getElementById("ailmentSearch");
-            const other = document.getElementById("otherAilment");
-            const ailment = document.getElementById("ailment");
+            const patientIdDisplay =
+                document.getElementById("patientIdDisplay");
+
+            if (patientIdDisplay) {
+                patientIdDisplay.value = "Loading...";
+            }
+
+            const search =
+                document.getElementById("ailmentSearch");
+
+            const other =
+                document.getElementById("otherAilment");
+
+            const ailment =
+                document.getElementById("ailment");
 
             if (search) search.value = "";
 
@@ -487,13 +631,17 @@ function setupPatientForm() {
 
             if (ailment) ailment.value = "";
 
-            const saveButton = document.getElementById("saveButton");
+            const saveButton =
+                document.getElementById("saveButton");
 
             if (saveButton) {
-                saveButton.innerHTML = '<i class="bi bi-save"></i> Save Patient';
+                saveButton.innerHTML =
+                    '<i class="bi bi-save"></i> Save Patient';
             }
 
             setCurrentDateTime();
+
+            loadNextPatientId();
 
         }, 0);
     });
@@ -508,32 +656,58 @@ function editPatient(id) {
     );
 
     if (!patient) {
-        showNotification("Patient not found", "error");
+
+        showNotification(
+            "Patient not found",
+            "error"
+        );
+
         return;
+    }
+
+    // Set the existing ID before opening the form
+    document.getElementById("patientId").value =
+        patient.patientID ?? patient.patientId;
+
+    const patientIdDisplay =
+        document.getElementById("patientIdDisplay");
+
+    if (patientIdDisplay) {
+        patientIdDisplay.value =
+            patient.patientID ?? patient.patientId;
     }
 
     showPage("registrationPage");
 
-    document.getElementById("patientId").value =
-        patient.patientID ?? patient.patientId;
+    document.getElementById("patientName").value =
+        patient.patientName ?? "";
 
-    document.getElementById("patientName").value = patient.patientName ?? "";
-    document.getElementById("age").value = patient.age ?? "";
-    document.getElementById("gender").value = patient.gender ?? "";
-    document.getElementById("admissionDate").value = patient.admissionDate ?? "";
+    document.getElementById("age").value =
+        patient.age ?? "";
+
+    document.getElementById("gender").value =
+        patient.gender ?? "";
+
+    document.getElementById("admissionDate").value =
+        patient.admissionDate ?? "";
 
     const disease = patient.ailment ?? "";
 
-    const search = document.getElementById("ailmentSearch");
-    const other = document.getElementById("otherAilment");
+    const search =
+        document.getElementById("ailmentSearch");
+
+    const other =
+        document.getElementById("otherAilment");
 
     const knownDisease = diseaseList.some(item =>
-        item.toLowerCase() === disease.toLowerCase() && item !== "Other"
+        item.toLowerCase() === disease.toLowerCase() &&
+        item !== "Other"
     );
 
     if (knownDisease) {
 
         search.value = disease;
+
         other.value = "";
         other.style.display = "none";
         other.required = false;
@@ -541,6 +715,7 @@ function editPatient(id) {
     } else {
 
         search.value = "Other";
+
         other.value = disease;
         other.style.display = "block";
         other.required = true;
@@ -551,7 +726,8 @@ function editPatient(id) {
     document.getElementById("assignedDoctor").value =
         patient.assignedDoctor ?? "";
 
-    document.getElementById("saveButton").textContent = "Update Patient";
+    document.getElementById("saveButton").textContent =
+        "Update Patient";
 }
 
 /* DELETE PATIENT */
@@ -562,7 +738,9 @@ function deletePatient(id) {
 
     const modal = document.getElementById("deleteModal");
 
-    if (modal) modal.style.display = "block";
+    if (modal) {
+        modal.style.display = "block";
+    }
 }
 
 async function confirmDeletePatient() {
@@ -571,9 +749,12 @@ async function confirmDeletePatient() {
 
     try {
 
-        const response = await fetch(`${API_URL}/${selectedPatientId}`, {
-            method: "DELETE"
-        });
+        const response = await fetch(
+            `${API_URL}/${selectedPatientId}`,
+            {
+                method: "DELETE"
+            }
+        );
 
         if (!response.ok && response.status !== 204) {
             throw new Error("Unable to delete patient");
@@ -581,7 +762,8 @@ async function confirmDeletePatient() {
 
         selectedPatientId = null;
 
-        document.getElementById("deleteModal").style.display = "none";
+        document.getElementById("deleteModal").style.display =
+            "none";
 
         showNotification("Patient deleted successfully");
 
@@ -590,16 +772,24 @@ async function confirmDeletePatient() {
     } catch (error) {
 
         console.error(error);
-        showNotification("Unable to delete patient", "error");
+
+        showNotification(
+            "Unable to delete patient",
+            "error"
+        );
     }
 }
 
 function setupDeleteModal() {
 
-    const button = document.getElementById("confirmDeleteButton");
+    const button =
+        document.getElementById("confirmDeleteButton");
 
     if (button) {
-        button.addEventListener("click", confirmDeletePatient);
+        button.addEventListener(
+            "click",
+            confirmDeletePatient
+        );
     }
 }
 
@@ -609,12 +799,16 @@ function setupDeleteModal() {
 
 function loadReportDropdowns() {
 
-    const reportAilment = document.getElementById("reportAilment");
-    const reportDoctor = document.getElementById("reportDoctor");
+    const reportAilment =
+        document.getElementById("reportAilment");
+
+    const reportDoctor =
+        document.getElementById("reportDoctor");
 
     if (reportAilment) {
 
-        reportAilment.innerHTML = '<option value="">All Diseases</option>';
+        reportAilment.innerHTML =
+            '<option value="">All Diseases</option>';
 
         diseaseList.forEach(disease => {
 
@@ -629,14 +823,17 @@ function loadReportDropdowns() {
 
     if (reportDoctor) {
 
-        reportDoctor.innerHTML = '<option value="">All Doctors</option>';
+        reportDoctor.innerHTML =
+            '<option value="">All Doctors</option>';
 
         doctors.forEach(doctor => {
 
             const option = document.createElement("option");
 
             option.value = doctor.name;
-            option.textContent = doctor.name + " - " + doctor.specialization;
+
+            option.textContent =
+                doctor.name + " - " + doctor.specialization;
 
             reportDoctor.appendChild(option);
         });
@@ -701,18 +898,27 @@ function setupReports() {
 
 async function searchPatientReports() {
 
-    const startDate = document.getElementById("startDate").value;
-    const endDate = document.getElementById("endDate").value;
+    const startDate =
+        document.getElementById("startDate").value;
 
-    const ailment = document.getElementById("reportAilment")
-        .value.trim().toLowerCase();
+    const endDate =
+        document.getElementById("endDate").value;
 
-    const doctor = document.getElementById("reportDoctor")
-        .value.trim().toLowerCase();
+    const ailment =
+        document.getElementById("reportAilment")
+            .value.trim().toLowerCase();
+
+    const doctor =
+        document.getElementById("reportDoctor")
+            .value.trim().toLowerCase();
 
     if (startDate && endDate && startDate > endDate) {
 
-        showNotification("Start date cannot be after end date", "error");
+        showNotification(
+            "Start date cannot be after end date",
+            "error"
+        );
+
         return;
     }
 
@@ -730,8 +936,11 @@ async function searchPatientReports() {
 
             const date = patient.admissionDate ?? "";
 
-            const patientDisease = (patient.ailment ?? "").toLowerCase();
-            const patientDoctor = (patient.assignedDoctor ?? "").toLowerCase();
+            const patientDisease =
+                (patient.ailment ?? "").toLowerCase();
+
+            const patientDoctor =
+                (patient.assignedDoctor ?? "").toLowerCase();
 
             return (!startDate || date >= startDate) &&
                 (!endDate || date <= endDate) &&
@@ -741,12 +950,18 @@ async function searchPatientReports() {
 
         displayReportPatients(filtered);
 
-        showNotification(`${filtered.length} patient record(s) found`);
+        showNotification(
+            `${filtered.length} patient record(s) found`
+        );
 
     } catch (error) {
 
         console.error(error);
-        showNotification("Unable to search reports", "error");
+
+        showNotification(
+            "Unable to search reports",
+            "error"
+        );
     }
 }
 
@@ -771,12 +986,18 @@ async function showAllReportPatients() {
 
         displayReportPatients(patients);
 
-        showNotification(`${patients.length} patient record(s) found`);
+        showNotification(
+            `${patients.length} patient record(s) found`
+        );
 
     } catch (error) {
 
         console.error(error);
-        showNotification("Unable to load patient reports", "error");
+
+        showNotification(
+            "Unable to load patient reports",
+            "error"
+        );
     }
 }
 
@@ -799,13 +1020,18 @@ async function loadDoctorCounts() {
     } catch (error) {
 
         console.error(error);
-        showNotification("Unable to load doctor counts", "error");
+
+        showNotification(
+            "Unable to load doctor counts",
+            "error"
+        );
     }
 }
 
 function displayDoctorCounts() {
 
-    const tbody = document.getElementById("doctorCountTableBody");
+    const tbody =
+        document.getElementById("doctorCountTableBody");
 
     if (!tbody) return;
 
@@ -815,7 +1041,8 @@ function displayDoctorCounts() {
 
     patients.forEach(patient => {
 
-        const doctor = patient.assignedDoctor || "Not Assigned";
+        const doctor =
+            patient.assignedDoctor || "Not Assigned";
 
         counts[doctor] = (counts[doctor] || 0) + 1;
     });
@@ -847,14 +1074,21 @@ function displayDoctorCounts() {
 document.addEventListener("DOMContentLoaded", () => {
 
     setupNavigation();
+
     loadDoctors();
+
     setupDiseaseDropdown();
+
     setupPatientForm();
+
     setupPatientTableActions();
+
     setupDeleteModal();
+
     setupReports();
 
     setCurrentDateTime();
+
     loadPatients();
 
     document.getElementById("doctorCountButton")
