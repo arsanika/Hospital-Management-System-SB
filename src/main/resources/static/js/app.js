@@ -1,5 +1,5 @@
 
-const API_URL = "/api/v1/patients";
+const API_URL = "https://hospital-management-backend-lt51.onrender.com/api/v1/patients";
 
 let patients = [];
 let selectedPatientId = null;
