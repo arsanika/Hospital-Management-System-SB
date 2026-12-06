@@ -1106,3 +1106,27 @@ tbody tr:last-child td {
         transition-duration: 0.01ms !important;
     }
 }
+
+
+.gender-options {
+    display: flex;
+    gap: 25px;
+    align-items: center;
+    margin-top: 12px;
+    flex-wrap: wrap;
+}
+
+.gender-options label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.gender-options input[type="radio"] {
+    width: 17px;
+    height: 17px;
+    accent-color: #648b72;
+    cursor: pointer;
+}

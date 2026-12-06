@@ -497,9 +497,8 @@ function setupPatientForm() {
         const age =
             Number(document.getElementById("age").value);
 
-        const gender =
-            document.getElementById("gender").value;
-
+        const gender = document.querySelector('input[name="gender"]:checked')?.value;
+        
         const admissionDate =
             document.getElementById("admissionDate").value;
 
