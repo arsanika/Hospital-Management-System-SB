@@ -1108,25 +1108,31 @@ tbody tr:last-child td {
 }
 
 
+/* Gender Radio Buttons */
 .gender-options {
-    display: flex;
-    gap: 25px;
+    display: flex !important;
+    flex-direction: row !important;
     align-items: center;
+    gap: 30px;
     margin-top: 12px;
     flex-wrap: wrap;
 }
 
 .gender-options label {
-    display: flex;
+    display: inline-flex !important;
     align-items: center;
     gap: 8px;
+    width: auto !important;
+    margin: 0;
     cursor: pointer;
-    font-weight: 500;
 }
 
 .gender-options input[type="radio"] {
-    width: 17px;
-    height: 17px;
+    width: 18px !important;
+    height: 18px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
     accent-color: #648b72;
     cursor: pointer;
 }
